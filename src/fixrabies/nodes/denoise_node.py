@@ -1,10 +1,25 @@
 from nipype import Node
 from nipype.interfaces.utility import Function
 
-from patch_denoise.bindings.nipype import (
-    PatchDenoise,
-    NoiseStdMap,
-)
+
+def _import_patch_denoise():
+    """
+    Import the optional patch-denoise bindings only when denoising is
+    requested, so the rest of the workflow runs without the [patch] extra.
+    """
+
+    try:
+        from patch_denoise.bindings.nipype import (
+            NoiseStdMap,
+            PatchDenoise,
+        )
+    except ImportError as error:
+        raise ImportError(
+            "Patch denoising requires the optional patch-denoise dependency. "
+            'Install it with: pip install "fixrabies[patch]"'
+        ) from error
+
+    return PatchDenoise, NoiseStdMap
 
 
 def save_filtered_func_data(
@@ -35,6 +50,7 @@ def save_filtered_func_data(
 def denoise_input_node(
     patch_denoise,
 ):
+    PatchDenoise, _ = _import_patch_denoise()
 
     node = Node(
         PatchDenoise(),
@@ -63,6 +79,8 @@ def denoise_input_node(
 
 
 def noise_std_map_node():
+    _, NoiseStdMap = _import_patch_denoise()
+
     node = Node(
         NoiseStdMap(),
         name="estimate_noise_std_map",

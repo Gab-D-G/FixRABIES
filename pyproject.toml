@@ -37,6 +37,9 @@ fixrabies = "fixrabies.cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+fixrabies = ["templates/*/*.nii.gz"]
+
 [tool.pytest.ini_options]
 markers = [
     "environment: checks external executables required for running workflows",
