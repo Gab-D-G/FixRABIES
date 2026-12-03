@@ -24,11 +24,13 @@ def prepare_rabies(preprocess_dir, tr):
         preprocess_dir.exists()
     ), f"Preprocessing directory does not exist: {preprocess_dir}"
 
+    commonspace_bold_dir = preprocess_dir / "bold_datasink" / "commonspace_bold"
+
+    # RABIES nests outputs as _scan_info*/_run_*/ when an anatomical scan is
+    # used, but writes them directly under _scan_info*/ with --bold_only.
     bold_files = sorted(
-        preprocess_dir.glob(
-            "bold_datasink/commonspace_bold/_scan_info*/_run_*/*_resampled.nii*"
-        )
-    )
+        commonspace_bold_dir.glob("_scan_info*/_run_*/*_resampled.nii*")
+    ) + sorted(commonspace_bold_dir.glob("_scan_info*/*_resampled.nii*"))
 
     assert len(bold_files) > 0, f"No bold_resampled files found in {preprocess_dir}"
 
@@ -51,18 +53,17 @@ def prepare_rabies(preprocess_dir, tr):
 
         scan_id = "_".join(entities)
 
-        scan_info_dir = bold_file.parent.parent.name
-        run_dir = bold_file.parent.name
+        # _scan_info*/_run_* or _scan_info* (--bold_only); motion_datasink
+        # mirrors the same nesting.
+        scan_subdir = bold_file.parent.relative_to(commonspace_bold_dir).as_posix()
 
         fd_matches = list(
-            preprocess_dir.glob(
-                f"motion_datasink/FD_csv/{scan_info_dir}/{run_dir}/*.csv"
-            )
+            preprocess_dir.glob(f"motion_datasink/FD_csv/{scan_subdir}/*.csv")
         )
 
         motion_matches = list(
             preprocess_dir.glob(
-                f"motion_datasink/motion_params_csv/{scan_info_dir}/{run_dir}/*.csv"
+                f"motion_datasink/motion_params_csv/{scan_subdir}/*.csv"
             )
         )
 

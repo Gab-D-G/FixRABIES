@@ -5,10 +5,11 @@ import pytest
 from fixrabies.interfaces.prepare_rabies import prepare_rabies, validate_scans
 
 
-@pytest.fixture
-def preprocessing_tree(tmp_path):
+@pytest.fixture(params=["with_anat", "bold_only"])
+def preprocessing_tree(tmp_path, request):
     scan_info = "_scan_info_sub-001_ses-01_task-rest_run-1"
-    run_dir = "_run_1"
+    # RABIES --bold_only outputs have no _run_* level below _scan_info*.
+    run_dir = "_run_1" if request.param == "with_anat" else ""
     files = {
         "bold_file": tmp_path
         / "bold_datasink/commonspace_bold"
