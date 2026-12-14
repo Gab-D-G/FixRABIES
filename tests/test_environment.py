@@ -14,7 +14,9 @@ def test_required_executable_is_on_path(command):
     assert os.access(executable, os.X_OK), f"'{executable}' is not executable"
 
 
-@pytest.mark.parametrize("species", ["mouseDSURQE", "mouseAIBS", "ratSIGMA"])
+@pytest.mark.parametrize(
+    "species", ["mouseDSURQE", "mouseAIBS", "ratSIGMA", "mouseEPICOMMON"]
+)
 @pytest.mark.parametrize("filename", ["ica.nii.gz", "highres_pveseg.nii.gz"])
 def test_species_templates_are_packaged(species, filename):
     resource = files("fixrabies").joinpath("templates", species, filename)

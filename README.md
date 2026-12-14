@@ -3,8 +3,9 @@
 FixRABIES prepares rodent fMRI data for ICA-FIX, supports interactive
 component labelling and model training, applies FIX cleanup, and provides
 dual-regression and seed-based connectivity analyses. It currently accepts
-RABIES preprocessing outputs and supports the `mouseDSURQE`, `mouseAIBS`, and
-`ratSIGMA` template spaces.
+RABIES preprocessing outputs and supports the `mouseDSURQE`, `mouseAIBS`,
+`ratSIGMA`, and `mouseEPICOMMON` (the RABIES `--bold_only` default) template
+spaces.
 
 ## Installation
 

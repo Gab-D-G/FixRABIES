@@ -241,6 +241,7 @@ creates a FixRABIES working directory.
             "mouseDSURQE",
             "mouseAIBS",
             "ratSIGMA",
+            "mouseEPICOMMON",
         ],
         help="""
 Species/template space.
@@ -248,6 +249,7 @@ Species/template space.
 mouseDSURQE
 mouseAIBS
 ratSIGMA
+mouseEPICOMMON (RABIES --bold_only default)
 """,
     )
 
@@ -410,6 +412,7 @@ Example:
             "mouseDSURQE",
             "mouseAIBS",
             "ratSIGMA",
+            "mouseEPICOMMON",
         ],
         help="Species/template space used to extract FIX features.",
     )
@@ -448,7 +451,7 @@ def add_retrain_parser(subparsers, common):
     options.add_argument(
         "-species",
         default="mouseDSURQE",
-        choices=["mouseDSURQE", "mouseAIBS", "ratSIGMA"],
+        choices=["mouseDSURQE", "mouseAIBS", "ratSIGMA", "mouseEPICOMMON"],
         help="Species/template space used to extract FIX features.",
     )
     options.add_argument(
@@ -842,6 +845,7 @@ directory to enable the analyze command
             "mouseDSURQE",
             "mouseAIBS",
             "ratSIGMA",
+            "mouseEPICOMMON",
         ],
         help="""
 Species/template space.
@@ -849,6 +853,7 @@ Species/template space.
 mouseDSURQE
 mouseAIBS
 ratSIGMA
+mouseEPICOMMON (RABIES --bold_only default)
 """,
     )
 

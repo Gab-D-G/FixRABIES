@@ -23,7 +23,7 @@ def _reference(path, shape=(62, 95, 48), voxel_size=0.2, origin=(-6.27, -8.19, -
     return path
 
 
-@pytest.mark.parametrize("species", ["mouseDSURQE"])
+@pytest.mark.parametrize("species", ["mouseDSURQE", "mouseEPICOMMON"])
 def test_resample_templates_puts_every_file_on_the_bold_grid(tmp_path, species):
     from pyfix import util
 
@@ -74,6 +74,10 @@ def test_prepare_fix_scan_copies_templates_and_writes_identities(tmp_path):
     assert (Path(outdir) / "ica.nii.gz").read_bytes() == b"ica.nii.gz"
     for mat in ("highres2example_func.mat", "standard2example_func.mat"):
         assert np.allclose(np.loadtxt(reg / mat), IDENTITY)
+
+
+def test_epicommon_vessel_masks_come_from_fixrabies():
+    assert Path(pyfix_mask_set("mouseEPICOMMON")).is_dir()
 
 
 @pytest.mark.parametrize("species", ["mouseDSURQE", "mouseAIBS", "ratSIGMA"])
