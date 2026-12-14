@@ -87,7 +87,10 @@ fixrabies prepare \
 ```
 
 `prepare` reads RABIES outputs, creates `data/<scan>/`, runs MELODIC, and
-writes the files needed by FIX. Use `-patch_denoise '{"apply": true, ...}'`
+writes the files needed by FIX. It first resamples, once, every template-space
+file used downstream (`highres_pveseg`, `ica` and the pyfix vessel masks
+`sag_mask*`) onto the BOLD grid in `templates/`; each scan folder then copies
+them, and all FSL matrices are identities. Use `-patch_denoise '{"apply": true, ...}'`
 when the optional patch-denoising dependency is installed.
 
 Use `-FD_threshold VALUE` to remove frames whose `MeanFD` exceeds `VALUE`

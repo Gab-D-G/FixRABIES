@@ -3,15 +3,19 @@ def prepare_fix_scan(
     scan_info,
     fix_dir,
     patch_denoise,
-    species,
+    template_dir,
 ):
+    """
+    Build the FSL/FIX-style folder of one scan. All template-space files
+    were already resampled onto the BOLD grid by resample_templates() into
+    template_dir, so they are only copied here and every FSL matrix is an
+    identity.
+    """
     import shutil
-    from importlib.resources import as_file, files
     from pathlib import Path
 
     import nibabel as nib
     import pandas as pd
-    from nilearn.image import resample_to_img
 
     outdir = Path(fix_dir) / "data" / scan_id
 
@@ -52,33 +56,17 @@ def prepare_fix_scan(
         regdir / "highres.nii.gz",
     )
 
-    template = (
-        files("fixrabies")
-        .joinpath("templates")
-        .joinpath(species)
-        .joinpath("highres_pveseg.nii.gz")
+    template_dir = Path(template_dir)
+
+    shutil.copyfile(
+        template_dir / "highres_pveseg.nii.gz",
+        regdir / "highres_pveseg.nii.gz",
     )
 
-    with as_file(template) as template_file:
-        resample_to_img(
-            template_file,
-            outdir / "bg.nii.gz",
-            interpolation="nearest",
-        ).to_filename(regdir / "highres_pveseg.nii.gz")
-
-    template = (
-        files("fixrabies")
-        .joinpath("templates")
-        .joinpath(species)
-        .joinpath("ica.nii.gz")
+    shutil.copyfile(
+        template_dir / "ica.nii.gz",
+        outdir / "ica.nii.gz",
     )
-
-    with as_file(template) as template_file:
-        resample_to_img(
-            template_file,
-            outdir / "bg.nii.gz",
-            interpolation="nearest",
-        ).to_filename(outdir / "ica.nii.gz")
 
     # ------------------------------------------------------------------
     # Convert motion file
@@ -97,15 +85,22 @@ def prepare_fix_scan(
     )
 
     # ----------------------------------------------------------
-    # highres2example_func.mat
+    # reg/standard.nii.gz + identity matrices
     # ----------------------------------------------------------
 
-    with open(
-        regdir / "highres2example_func.mat",
-        "w",
-        newline="\n",
-    ) as f:
-        f.write("1  0  0  0  \n" "0  1  0  0  \n" "0  0  1  0  \n" "0  0  0  1  \n")
+    # reg/standard is the template itself: pyfix then places its vessel
+    # masks (already on the BOLD grid, in template_dir) with an identity,
+    # instead of registering to FSL's human MNI152 brain.
+    shutil.copyfile(
+        scan_info["bg"],
+        regdir / "standard.nii.gz",
+    )
+
+    for mat in ("highres2example_func.mat", "standard2example_func.mat"):
+        with open(regdir / mat, "w", newline="\n") as f:
+            f.write(
+                "1  0  0  0  \n" "0  1  0  0  \n" "0  0  1  0  \n" "0  0  0  1  \n"
+            )
 
     # ----------------------------------------------------------
     # design.fsf
@@ -123,6 +118,70 @@ def prepare_fix_scan(
         )
 
     return str(outdir), str(filtered_func_data)
+
+
+def pyfix_mask_set(species):
+    """
+    Where to read a species' pyfix vessel masks (sag_mask*) from, in the form
+    pyfix's util.get_mask accepts: the FixRABIES template folder when it
+    ships them (e.g. mouseEPICOMMON), otherwise the name of pyfix's built-in
+    mask set. Used by resample_templates().
+    """
+
+    from importlib.resources import files
+
+    folder = files("fixrabies").joinpath("templates", species)
+    if folder.joinpath("sag_mask0.nii.gz").is_file():
+        return str(folder)
+    return species
+
+
+SAG_MASKS = ["sag_mask"] + [
+    f"sag_mask{r}{suffix}" for r in range(4) for suffix in ("", "dil", "dil2")
+]
+
+
+def resample_templates(species, reference_file, out_dir):
+    """
+    Resample, once, every template-space file used downstream onto the BOLD
+    grid (reference_file: the RABIES commonspace template at BOLD
+    resolution), as RABIES does for its masks:
+
+    - highres_pveseg.nii.gz (FixRABIES templates/<species>/, labels: nearest)
+    - ica.nii.gz (FixRABIES templates/<species>/, nearest as before)
+    - sag_mask*.nii.gz, pyfix's vessel masks (linear, matching the trilinear
+      interpolation pyfix applies itself; pyfix uses their values as weights)
+
+    out_dir is then also passed to pyfix as its mask set (fix -s out_dir).
+    """
+
+    from importlib.resources import as_file, files
+    from pathlib import Path
+
+    from nilearn.image import resample_to_img
+    from pyfix import util as pyfix_util
+
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    source = files("fixrabies").joinpath("templates", species)
+    for name in ("highres_pveseg.nii.gz", "ica.nii.gz"):
+        with as_file(source.joinpath(name)) as template_file:
+            resample_to_img(
+                str(template_file),
+                str(reference_file),
+                interpolation="nearest",
+            ).to_filename(out_dir / name)
+
+    mask_set = pyfix_mask_set(species)
+    for name in SAG_MASKS:
+        resample_to_img(
+            pyfix_util.get_mask(name, mask_set),
+            str(reference_file),
+            interpolation="linear",
+        ).to_filename(out_dir / f"{name}.nii.gz")
+
+    return str(out_dir)
 
 
 def censor_frames_by_fd(filtered_func_data, scan_dir, fd_threshold):

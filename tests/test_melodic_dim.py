@@ -40,7 +40,7 @@ def test_prepare_workflow_passes_melodic_dim(tmp_path):
         scans=scans,
         fix_dir=tmp_path,
         patch_denoise={"apply": False},
-        species="mouseDSURQE",
+        template_dir=tmp_path,
         melodic_dim=30,
     )
     assert workflow.get_node("melodic").inputs.dim == 30

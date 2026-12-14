@@ -1,3 +1,4 @@
+import shlex
 from pathlib import Path
 
 from nipype import Node, Workflow
@@ -31,7 +32,7 @@ def create_prepare_fix_workflow(
     scans,
     fix_dir,
     patch_denoise,
-    species,
+    template_dir,
     fd_threshold=0,
     melodic_dim=0,
 ):
@@ -81,7 +82,7 @@ def create_prepare_fix_workflow(
                 "scan_info",
                 "fix_dir",
                 "patch_denoise",
-                "species",
+                "template_dir",
             ],
             output_names=[
                 "outdir",
@@ -94,7 +95,7 @@ def create_prepare_fix_workflow(
 
     prepare.inputs.fix_dir = str(fix_dir)
     prepare.inputs.patch_denoise = patch_denoise
-    prepare.inputs.species = species
+    prepare.inputs.template_dir = str(template_dir)
 
     censor_frames = Node(
         Function(
@@ -152,7 +153,8 @@ def create_prepare_fix_workflow(
     feature_extractor = Node(
         FeatureExtractor(
             command="fix",
-            args=f"-s {species}",
+            # template_dir holds pyfix's vessel masks, already on the BOLD grid
+            args=f"-s {shlex.quote(str(template_dir))}",
         ),
         name="feature_extractor",
     )
