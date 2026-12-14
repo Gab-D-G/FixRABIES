@@ -97,6 +97,10 @@ the original frame index, every original FD column, and selection in
 `prepare_exclude.csv`.
 `-FD_threshold 0` (the default) disables frame removal.
 
+Use `-melodic_dim N` to fix the number of MELODIC ICA components (`-d N`).
+`-melodic_dim 0` (the default) keeps MELODIC's automatic dimensionality
+estimation.
+
 ### Label training scans
 
 ```bash

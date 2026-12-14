@@ -35,6 +35,7 @@ def run_prepare(args):
         patch_denoise=args.patch_denoise,
         species=args.species,
         fd_threshold=args.FD_threshold,
+        melodic_dim=args.melodic_dim,
     )
     nipype_args = args.nipype.copy()
     plugin = nipype_args.pop("plugin")

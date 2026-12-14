@@ -3,7 +3,11 @@ from nipype.interfaces.fsl.model import MELODIC
 from nipype.interfaces.utility import Function
 
 
-def melodic_node():
+def melodic_node(dim=0):
+    """
+    MELODIC node; dim > 0 fixes the number of ICA components (-d),
+    dim = 0 keeps MELODIC's automatic dimensionality estimation.
+    """
     node = Node(
         MELODIC(),
         name="melodic",
@@ -13,6 +17,8 @@ def melodic_node():
     node.inputs.no_bet = True
     node.inputs.no_mask = True
     node.inputs.report = True
+    if dim:
+        node.inputs.dim = int(dim)
 
     return node
 

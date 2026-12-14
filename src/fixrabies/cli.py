@@ -68,6 +68,13 @@ def parse_boolean(value: str) -> bool:
     raise argparse.ArgumentTypeError(f"Expected True or False, got: {value}")
 
 
+def non_negative_int(value: str) -> int:
+    number = int(value)
+    if number < 0:
+        raise argparse.ArgumentTypeError(f"must be >= 0, got {value}")
+    return number
+
+
 def absolute_path(value: str) -> Path:
     return Path(value).expanduser().resolve()
 
@@ -283,6 +290,17 @@ Repetition time in seconds.
         help=(
             "Remove volumes with MeanFD above this threshold during "
             "preparation. Set to 0 to disable."
+        ),
+    )
+
+    prep.add_argument(
+        "-melodic_dim",
+        type=non_negative_int,
+        default=0,
+        metavar="N",
+        help=(
+            "Number of MELODIC ICA components (-d). Set to 0 for MELODIC's "
+            "automatic dimensionality estimation."
         ),
     )
 
